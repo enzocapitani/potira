@@ -10,7 +10,10 @@ public class Tokenizer {
     HashMap<Character, Integer> tokenPerCharacter;
     HashMap<Integer, Character> characterPerToken;
 
+    private String vocabulary;
+
     public Tokenizer(String vocabulary){
+        this.vocabulary = vocabulary;
         characterPerToken = new HashMap<>();
         tokenPerCharacter = new HashMap<>();
         ArrayList<Character> wordCharacters = new ArrayList<>();
@@ -52,11 +55,27 @@ public class Tokenizer {
         return sb.toString();
     }
 
+    public char decodifySingleToken(int token){
+        return characterPerToken.get(token);
+    }
+
+    public int codifySingleToken(char c){
+        return tokenPerCharacter.get(c);
+    }
+
     private int getToken(char value){
 
         if(tokenPerCharacter.get(value) == null) throw new NotInVocabularyException("Value '"+value+ "' not in vocabulary");
         return tokenPerCharacter.get(value);
 
+    }
+
+    public int getVocabularySize(){
+        return characterPerToken.size();
+    }
+
+    public String getVocabulary(){
+        return vocabulary;
     }
 
 }

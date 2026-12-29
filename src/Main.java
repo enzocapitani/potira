@@ -1,20 +1,24 @@
+import java.util.Scanner;
+
+import bigram.Bigram;
 import token.Tokenizer;
 
 public class Main {
 
     public static void main(String[] args) {
+        Scanner scr = new Scanner(System.in);
 
-        Tokenizer tokenizer = new Tokenizer("balaclava na ana");
+        String vocabulary = "boa, minha chefe.";
 
-        int[] codified = tokenizer.codify("balaclava na ana");
+        Tokenizer tokenizer = new Tokenizer(vocabulary);
 
-        for(int i : codified){
-            System.out.print(i+" ");
+        Bigram bigram = new Bigram(tokenizer);
+        
+        while(true){
+            System.out.print("Você: ");
+            String prompt = scr.nextLine();
+            System.out.println("Potira: "+bigram.response(prompt));
         }
-
-        System.out.println();
-
-        System.out.println(tokenizer.decodify(codified));
 
     }
 
