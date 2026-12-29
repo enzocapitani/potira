@@ -6,14 +6,17 @@ import java.util.*;
 
 public class Tokenizer {
 
-    HashMap<Integer, Character> characters;
 
-    public Tokenizer(String word){
-        characters = new HashMap<>();
+    HashMap<Character, Integer> tokenPerCharacter;
+    HashMap<Integer, Character> characterPerToken;
+
+    public Tokenizer(String vocabulary){
+        characterPerToken = new HashMap<>();
+        tokenPerCharacter = new HashMap<>();
         ArrayList<Character> wordCharacters = new ArrayList<>();
 
-        for(int i = 0; i < word.length(); i++){
-            char c = word.charAt(i);
+        for(int i = 0; i < vocabulary.length(); i++){
+            char c = vocabulary.charAt(i);
 
             if(!wordCharacters.contains(c)) wordCharacters.add(c);
         }
@@ -21,7 +24,8 @@ public class Tokenizer {
         Collections.sort(wordCharacters);
 
         for(int i = 0; i < wordCharacters.size(); i++){
-            characters.put(i, wordCharacters.get(i));
+            this.characterPerToken.put(i, wordCharacters.get(i));
+            tokenPerCharacter.put(wordCharacters.get(i), i);
         }
 
     }
@@ -30,7 +34,7 @@ public class Tokenizer {
         int[] tokens = new int[word.length()];
 
         for(int i = 0; i < word.length(); i++){
-            tokens[i] = getKey(word.charAt(i));
+            tokens[i] = getToken(word.charAt(i));
         }
 
         return tokens;
@@ -41,21 +45,17 @@ public class Tokenizer {
 
         for(int i : codified){
 
-            if(characters.get(i) == null) throw new NotInVocabularyException("Token "+i+" not in vocabulary");
-            sb.append(characters.get(i));
+            if(characterPerToken.get(i) == null) throw new NotInVocabularyException("Token "+i+" not in vocabulary");
+            sb.append(characterPerToken.get(i));
         }
 
         return sb.toString();
     }
 
-    private int getKey(char value){
+    private int getToken(char value){
 
-        int key = characters.entrySet().stream()
-                .filter(e -> Objects.equals(e.getValue(), value))
-                .map(Map.Entry::getKey)
-                .findFirst()
-                .orElseThrow(() -> new NotInVocabularyException("Character '"+ value +"' not in vocabulary"));
-        return key;
+        if(tokenPerCharacter.get(value) == null) throw new NotInVocabularyException("Value '"+value+ "' not in vocabulary");
+        return tokenPerCharacter.get(value);
 
     }
 
