@@ -8,7 +8,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scr = new Scanner(System.in);
 
-        String vocabulary = "boa, minha chefe.";
+        String vocabulary = "putz potira, ta complicado a situacao";
 
         Tokenizer tokenizer = new Tokenizer(vocabulary);
 
@@ -17,8 +17,10 @@ public class Main {
         while(true){
             System.out.print("Você: ");
             String prompt = scr.nextLine();
+            System.out.println();
             System.out.println("Potira: "+bigram.response(prompt));
-        }
+            System.out.println();
+        } 
 
     }
 

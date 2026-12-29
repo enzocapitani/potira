@@ -6,30 +6,23 @@ import java.util.*;
 
 public class Tokenizer {
 
-
-    HashMap<Character, Integer> tokenPerCharacter;
-    HashMap<Integer, Character> characterPerToken;
-
     private String vocabulary;
+    
+    // The index is the token of the respective character
+    ArrayList<Character> characters;
+
 
     public Tokenizer(String vocabulary){
         this.vocabulary = vocabulary;
-        characterPerToken = new HashMap<>();
-        tokenPerCharacter = new HashMap<>();
-        ArrayList<Character> wordCharacters = new ArrayList<>();
+        characters = new ArrayList<>();
 
         for(int i = 0; i < vocabulary.length(); i++){
             char c = vocabulary.charAt(i);
 
-            if(!wordCharacters.contains(c)) wordCharacters.add(c);
+            if(!characters.contains(c)) characters.add(c);
         }
 
-        Collections.sort(wordCharacters);
-
-        for(int i = 0; i < wordCharacters.size(); i++){
-            this.characterPerToken.put(i, wordCharacters.get(i));
-            tokenPerCharacter.put(wordCharacters.get(i), i);
-        }
+        Collections.sort(characters);
 
     }
 
@@ -48,30 +41,30 @@ public class Tokenizer {
 
         for(int i : codified){
 
-            if(characterPerToken.get(i) == null) throw new NotInVocabularyException("Token "+i+" not in vocabulary");
-            sb.append(characterPerToken.get(i));
+            if(characters.get(i) == null) throw new NotInVocabularyException("Token "+i+" not in vocabulary");
+            sb.append(characters.get(i));
         }
 
         return sb.toString();
     }
 
     public char decodifySingleToken(int token){
-        return characterPerToken.get(token);
+        return characters.get(token);
     }
 
     public int codifySingleToken(char c){
-        return tokenPerCharacter.get(c);
+        return characters.indexOf(c);
     }
 
     private int getToken(char value){
 
-        if(tokenPerCharacter.get(value) == null) throw new NotInVocabularyException("Value '"+value+ "' not in vocabulary");
-        return tokenPerCharacter.get(value);
+        if(characters.indexOf(value) == -1) throw new NotInVocabularyException("Value '"+value+ "' not in vocabulary");
+        return characters.indexOf(value);
 
     }
 
     public int getVocabularySize(){
-        return characterPerToken.size();
+        return characters.size();
     }
 
     public String getVocabulary(){
