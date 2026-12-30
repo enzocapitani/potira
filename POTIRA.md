@@ -21,39 +21,36 @@ Mini modelo de linguagem em Java puro, projeto de portfólio do Enzo. O modelo a
 - Quero usar a [CPL](https://github.com/enzocapitani/CPL), minha biblioteca de console (Java 21, MIT, sem dependências).
 - O símbolo é uma flor de 5 pétalas em forma de token, com miolo amarelo.
 
-## Onde estou (28/12/2026)
+## Onde estou (30/12/2026)
 
 Este trecho envelhece: confira o código antes de confiar nele.
 
-O `Tokenizer` está pronto e o `Bigram` já gera texto. O `Main` virou um chat simples no terminal (`Você:` / `Potira:`).
+O `Tokenizer` e o `Bigram` funcionam e estão commitados, faltando só os casos de erro abaixo. O `Main` é um chat simples no terminal (`Você:` / `Potira:`).
 
 Pronto no `Tokenizer`:
 
 1. O construtor recebe o texto e monta o vocabulário uma vez só (letras únicas, em ordem). Depois disso ele fica congelado: `codify` só consulta.
-2. `codify`: de texto para `int[]`. Com o vocabulário de `banana` (`a=0, b=1, n=2`), `banana` vira `[1, 0, 2, 0, 2, 0]`.
+2. `codify`: de texto para `int[]`. Com o vocabulário de `banana` (`a=0, b=1, n=2`), `banana` vira `[1, 0, 2, 0, 2, 0]`. Letra fora do vocabulário lança `NotInVocabularyException`.
 3. `decodify`: de `int[]` de volta para texto.
-4. No `codify` e no `decodify`, letra ou número fora do vocabulário lança `NotInVocabularyException`. Mais tarde, na conversa, talvez vire um token reservado para "desconhecido"; não está decidido.
-5. Dois mapas, um para cada direção: `tokenPerCharacter` (entra letra, sai token) e `characterPerToken` (entra token, sai letra). O nome diz primeiro o que sai.
+4. Uma lista só, `characters`, no lugar dos dois mapas: a posição da letra é o token dela. `indexOf` vai de letra para token (devolve `-1` se não achar) e `get` vai de token para letra (lança erro se a posição não existir).
 
 Pronto no `Bigram`:
 
 1. `count`: matriz `int[][]` em que a linha é o token atual, a coluna é o próximo e a casa é quantas vezes o par apareceu. O construtor já treina com o texto do `Tokenizer`.
-2. `sortition`: sorteia o próximo token respeitando as contagens. Testado com 10 mil sorteios: `0 1 3` deu 26% e 74%.
+2. `sortition`: sorteia o próximo token respeitando as contagens. Testado com 10 mil sorteios: `0 1 3` deu 26% e 74%. Quando nada vem depois da letra, devolve `-1` e a geração para. Testado com `tatu` e prompt `u`: resposta vazia, sem erro.
 3. `response`: pega a última letra do prompt e gera até 100 letras, sempre usando a última sorteada.
 
 A fazer (eu escrevo), nesta ordem:
 
-1. `NullPointerException` com letra fora do vocabulário no prompt (como `?`): o `codifySingleToken` não tem a checagem do `getToken`. Eu ia resolver em 28/12: confira no código.
-2. Soma 0 no `sortition`: quando nada vem depois da letra, `nextInt(0)` lança erro. A checagem precisa vir antes do `nextInt`. Teste: treinar com `tatu` e mandar `u`.
-3. Enter vazio no chat: não existe última letra, e o `charAt(-1)` quebra.
-4. Decidir o que a Potira responde quando não entende o prompt.
-5. Fazer o commit do bigrama.
+1. Letra fora do vocabulário no prompt (como `?`): o `codifySingleToken` devolve `-1` sem checar, e o erro só aparece no `Bigram` (`ArrayIndexOutOfBoundsException`). Deve lançar `NotInVocabularyException`, como o `getToken`.
+2. Enter vazio no chat: não existe última letra, e o `charAt(-1)` quebra.
+3. Decidir o que a Potira responde quando não entende o prompt. Talvez um token reservado para "desconhecido"; não está decidido.
+4. No `decodify`, a checagem de `null` não funciona mais: com token inválido, o `get` lança `IndexOutOfBoundsException` antes. O `decodifySingleToken` também não checa.
 
 Depois: treinar com mais texto do mesmo tipo, como uma lista de nomes de bichos e plantas da Amazônia.
 
 Refatoração futura (decidi deixar para depois):
 
-- Trocar o `characterPerToken` pela própria lista de letras em ordem (`wordCharacters`), que já responde a mesma coisa pela posição. Dois cuidados: a lista precisa virar campo da classe, e o `get` dela com posição inválida lança erro em vez de devolver `null`.
 - No `count`, a variável `probabilities` guarda contagens, não probabilidades: renomear.
 
 Em aberto:
