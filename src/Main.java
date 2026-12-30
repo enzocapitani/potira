@@ -1,4 +1,3 @@
-import java.util.EmptyStackException;
 import java.util.Scanner;
 
 import bigram.Bigram;
@@ -11,7 +10,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scr = new Scanner(System.in);
 
-        String vocabulary = "boa potira, voce eh foda";
+        String vocabulary = "boa potira, voce eh legal";
 
         Tokenizer tokenizer = new Tokenizer(vocabulary);
 
