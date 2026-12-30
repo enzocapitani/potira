@@ -4,6 +4,9 @@ import java.util.Random;
 
 import token.Tokenizer;
 
+import exception.EmptyPromptException;
+import exception.NotInVocabularyException;
+
 public class Bigram {
 
     Tokenizer tokenizer;
@@ -31,7 +34,21 @@ public class Bigram {
     }
 
     public String response(String message){
-        return createReponse(tokenizer.codifySingleToken(message.charAt(message.length()-1)));
+        if(message.isEmpty() || message.isBlank())
+            throw new EmptyPromptException("Mensagem vazia, por favor coloque uma mensagem de pelo menos 1 caractere"); 
+
+        int index = message.length() - 1;
+        char selectedCharacter =  message.charAt(index);
+
+        while(!tokenizer.isInVocabulary(message.charAt(index)) && index > 0){
+            index--;
+            selectedCharacter = message.charAt(index);
+        }
+
+        if(!tokenizer.isInVocabulary(selectedCharacter))
+            throw new NotInVocabularyException("Nenhum caractere do prompt está no vocabulário da potira, coloque outro caractere diferente de: "+selectedCharacter);
+
+        return createReponse(tokenizer.getToken(selectedCharacter));
     }
 
     private int sortition(int token){
@@ -58,6 +75,7 @@ public class Bigram {
     }
 
     private String createReponse(int lastToken){
+        System.out.println();
         StringBuilder sb = new StringBuilder();
 
         int actualToken = lastToken;

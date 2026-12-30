@@ -1,6 +1,9 @@
+import java.util.EmptyStackException;
 import java.util.Scanner;
 
 import bigram.Bigram;
+import exception.EmptyPromptException;
+import exception.NotInVocabularyException;
 import token.Tokenizer;
 
 public class Main {
@@ -8,7 +11,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scr = new Scanner(System.in);
 
-        String vocabulary = "putz potira, ta complicado a situacao";
+        String vocabulary = "boa potira, voce eh foda";
 
         Tokenizer tokenizer = new Tokenizer(vocabulary);
 
@@ -18,7 +21,13 @@ public class Main {
             System.out.print("Você: ");
             String prompt = scr.nextLine();
             System.out.println();
-            System.out.println("Potira: "+bigram.response(prompt));
+            try {
+                System.out.println("Potira: "+bigram.response(prompt));
+            } catch (EmptyPromptException e){
+                System.err.println("Sistema: "+e.getMessage());
+            } catch (NotInVocabularyException e){
+                System.err.println("Sistema: "+e.getMessage());
+            }
             System.out.println();
         } 
 

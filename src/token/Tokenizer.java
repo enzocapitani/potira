@@ -52,11 +52,7 @@ public class Tokenizer {
         return characters.get(token);
     }
 
-    public int codifySingleToken(char c){
-        return characters.indexOf(c);
-    }
-
-    private int getToken(char value){
+    public int getToken(char value){
 
         if(characters.indexOf(value) == -1) throw new NotInVocabularyException("Value '"+value+ "' not in vocabulary");
         return characters.indexOf(value);
@@ -69,6 +65,10 @@ public class Tokenizer {
 
     public String getVocabulary(){
         return vocabulary;
+    }
+
+    public boolean isInVocabulary(char c){
+        return characters.contains(c);
     }
 
 }
