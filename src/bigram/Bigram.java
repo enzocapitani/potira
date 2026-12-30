@@ -34,7 +34,7 @@ public class Bigram {
     }
 
     public String response(String message){
-        if(message.isEmpty() || message.isBlank())
+        if(message.isBlank())
             throw new EmptyPromptException("Mensagem vazia, por favor coloque uma mensagem de pelo menos 1 caractere"); 
 
         int index = message.length() - 1;
@@ -46,7 +46,7 @@ public class Bigram {
         }
 
         if(!tokenizer.isInVocabulary(selectedCharacter))
-            throw new NotInVocabularyException("Nenhum caractere do prompt está no vocabulário da potira, coloque outro caractere diferente de: "+selectedCharacter);
+            throw new NotInVocabularyException("Nenhum caractere do prompt está no vocabulário da potira, coloque uma frase com outros caracteres");
 
         return createReponse(tokenizer.getToken(selectedCharacter));
     }
@@ -75,7 +75,7 @@ public class Bigram {
     }
 
     private String createReponse(int lastToken){
-        System.out.println();
+
         StringBuilder sb = new StringBuilder();
 
         int actualToken = lastToken;
