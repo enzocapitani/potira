@@ -25,7 +25,7 @@ Mini modelo de linguagem em Java puro, projeto de portfólio do Enzo. O modelo a
 
 Este trecho envelhece: confira o código antes de confiar nele.
 
-O `Tokenizer` e o `Bigram` funcionam e estão commitados, faltando só os casos de erro abaixo. O `Main` é um chat simples no terminal (`Você:` / `Potira:`).
+O `Tokenizer` e o `Bigram` funcionam e estão commitados. O `Main` é um chat simples no terminal (`Você:` / `Potira:`), e os prompts que derrubavam o chat já estão resolvidos.
 
 Pronto no `Tokenizer`:
 
@@ -38,16 +38,16 @@ Pronto no `Bigram`:
 
 1. `count`: matriz `int[][]` em que a linha é o token atual, a coluna é o próximo e a casa é quantas vezes o par apareceu. O construtor já treina com o texto do `Tokenizer`.
 2. `sortition`: sorteia o próximo token respeitando as contagens. Testado com 10 mil sorteios: `0 1 3` deu 26% e 74%. Quando nada vem depois da letra, devolve `-1` e a geração para. Testado com `tatu` e prompt `u`: resposta vazia, sem erro.
-3. `response`: pega a última letra do prompt e gera até 100 letras, sempre usando a última sorteada.
+3. `response`: procura no prompt, da direita para a esquerda, a primeira letra conhecida e gera até 100 letras a partir dela, sempre usando a última sorteada. Prompt vazio lança `EmptyPromptException`; prompt sem nenhuma letra conhecida lança `NotInVocabularyException`. O `Main` captura as duas, mostra o aviso e o chat continua.
+
+Em andamento, ainda sem commit: treinar com o `nomes.txt` (um nome por linha), lido pelo `LoadString`. Já funciona e gera palavras com cara de nome (`cuitara`, `curari`).
 
 A fazer (eu escrevo), nesta ordem:
 
-1. Letra fora do vocabulário no prompt (como `?`): o `codifySingleToken` devolve `-1` sem checar, e o erro só aparece no `Bigram` (`ArrayIndexOutOfBoundsException`). Deve lançar `NotInVocabularyException`, como o `getToken`.
-2. Enter vazio no chat: não existe última letra, e o `charAt(-1)` quebra.
-3. Decidir o que a Potira responde quando não entende o prompt. Talvez um token reservado para "desconhecido"; não está decidido.
+1. Arquivo de treino que não abre: o `LoadString.load` captura a `IOException` e devolve `null`, e o erro só aparece no `Tokenizer` (`NullPointerException`). O `catch` do `Main` nunca é acionado. Pensar no que muda se o `load` não capturar nada (o erro que chega é `NoSuchFileException`, que é uma `IOException`, mas não uma `FileNotFoundException`) e decidir se o alfabeto reserva faz sentido ou se é melhor avisar e encerrar. Teste: rodar em uma pasta sem o `nomes.txt`.
+2. Tirar o `\r` do texto no código, logo depois de ler. Teste: o vocabulário cai de 27 para 26 tokens.
+3. Fazer o commit, com os arquivos novos (`nomes.txt` e `src/file/LoadString.java`).
 4. No `decodify`, a checagem de `null` não funciona mais: com token inválido, o `get` lança `IndexOutOfBoundsException` antes. O `decodifySingleToken` também não checa.
-
-Depois: treinar com mais texto do mesmo tipo, como uma lista de nomes de bichos e plantas da Amazônia.
 
 Refatoração futura (decidi deixar para depois):
 

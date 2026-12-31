@@ -1,17 +1,30 @@
+import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Scanner;
 
 import bigram.Bigram;
 import exception.EmptyPromptException;
 import exception.NotInVocabularyException;
+import file.LoadString;
 import token.Tokenizer;
 
 public class Main {
 
     public static void main(String[] args) {
         Scanner scr = new Scanner(System.in);
+        
+        String vocabulary = null;
 
-        String vocabulary = "boa potira, voce eh legal";
+        try {
+            vocabulary = LoadString.load("nomes.txt");
+            potiraChat(vocabulary, scr);
+        } catch (IOException e) {
+            System.err.println("Sistema: Um erro ocorreu, o vocabulário não foi encontrado. Verifique o nome do arquivo");
+        }
 
+    }
+
+    private static void potiraChat(String vocabulary, Scanner scr){
         Tokenizer tokenizer = new Tokenizer(vocabulary);
 
         Bigram bigram = new Bigram(tokenizer);
@@ -28,8 +41,7 @@ public class Main {
                 System.err.println("Sistema: "+e.getMessage());
             }
             System.out.println();
-        } 
-
+        }
     }
 
 }
