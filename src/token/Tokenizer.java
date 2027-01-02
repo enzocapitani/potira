@@ -40,15 +40,14 @@ public class Tokenizer {
         StringBuilder sb = new StringBuilder();
 
         for(int i : codified){
-
-            if(characters.get(i) == null) throw new NotInVocabularyException("Token "+i+" not in vocabulary");
-            sb.append(characters.get(i));
+            sb.append(decodifySingleToken(i));
         }
 
         return sb.toString();
     }
 
     public char decodifySingleToken(int token){
+        if(token >= getVocabularySize() || token < 0 ) throw new NotInVocabularyException("Token "+token+" not in vocabulary");
         return characters.get(token);
     }
 
