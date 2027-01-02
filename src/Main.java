@@ -1,4 +1,3 @@
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -13,13 +12,11 @@ public class Main {
     public static void main(String[] args) {
         Scanner scr = new Scanner(System.in);
         
-        String vocabulary = null;
-
         try {
-            vocabulary = LoadString.load("nomes.txt");
+            String vocabulary = LoadString.load("nomes.txt");
             potiraChat(vocabulary, scr);
         } catch (IOException e) {
-            System.err.println("Sistema: Um erro ocorreu, o vocabulário não foi encontrado. Verifique o nome do arquivo");
+            System.err.println("Sistema: Ocorreu uma falha na leitura de arquivo");
         }
 
     }

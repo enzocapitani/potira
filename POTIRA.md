@@ -21,7 +21,7 @@ Mini modelo de linguagem em Java puro, projeto de portfólio do Enzo. O modelo a
 - Quero usar a [CPL](https://github.com/enzocapitani/CPL), minha biblioteca de console (Java 21, MIT, sem dependências).
 - O símbolo é uma flor de 5 pétalas em forma de token, com miolo amarelo.
 
-## Onde estou (30/12/2026)
+## Onde estou (31/12/2026)
 
 Este trecho envelhece: confira o código antes de confiar nele.
 
@@ -40,13 +40,15 @@ Pronto no `Bigram`:
 2. `sortition`: sorteia o próximo token respeitando as contagens. Testado com 10 mil sorteios: `0 1 3` deu 26% e 74%. Quando nada vem depois da letra, devolve `-1` e a geração para. Testado com `tatu` e prompt `u`: resposta vazia, sem erro.
 3. `response`: procura no prompt, da direita para a esquerda, a primeira letra conhecida e gera até 100 letras a partir dela, sempre usando a última sorteada. Prompt vazio lança `EmptyPromptException`; prompt sem nenhuma letra conhecida lança `NotInVocabularyException`. O `Main` captura as duas, mostra o aviso e o chat continua.
 
-Em andamento, ainda sem commit: treinar com o `nomes.txt` (um nome por linha), lido pelo `LoadString`. Já funciona e gera palavras com cara de nome (`cuitara`, `curari`).
+Pronto no treino com arquivo (commit `4fb13f8`): o `LoadString` lê o `nomes.txt` (um nome por linha) e só declara `throws IOException`. Quem captura é o `Main`, que avisa e encerra. O alfabeto reserva saiu. Testado sem o arquivo: aparece só a mensagem, sem stack trace.
+
+Em andamento, ainda sem commit: tirar o `\r` do texto. **No momento o programa quebra ao abrir**, com `NotInVocabularyException`. O `if` com `c != '\r'` no construtor do `Tokenizer` tirou o `\r` da lista `characters`, mas o texto em `vocabulary` ainda tem `\r`, e o `Bigram` passa esse texto para o `codify`.
 
 A fazer (eu escrevo), nesta ordem:
 
-1. Arquivo de treino que não abre: o `LoadString.load` captura a `IOException` e devolve `null`, e o erro só aparece no `Tokenizer` (`NullPointerException`). O `catch` do `Main` nunca é acionado. Pensar no que muda se o `load` não capturar nada (o erro que chega é `NoSuchFileException`, que é uma `IOException`, mas não uma `FileNotFoundException`) e decidir se o alfabeto reserva faz sentido ou se é melhor avisar e encerrar. Teste: rodar em uma pasta sem o `nomes.txt`.
-2. Tirar o `\r` do texto no código, logo depois de ler. Teste: o vocabulário cai de 27 para 26 tokens.
-3. Fazer o commit, com os arquivos novos (`nomes.txt` e `src/file/LoadString.java`).
+1. Tirar o `\r` do texto antes de qualquer classe usar, e voltar o `if` do `Tokenizer` como era. Falta eu decidir em qual classe (dica: qual delas lida com arquivo?). Procurar na `String` um método que troca um pedaço do texto; ele devolve uma `String` nova. Teste: o chat abre e o `getVocabularySize()` dá 26 (com `\r`, dava 27).
+2. Limpeza: import de `FileNotFoundException` sem uso no `Main` e no `LoadString`; `String vocabulary = null` pode nascer dentro do `try`; a mensagem de erro diz "não foi encontrado" mesmo quando o arquivo existe, mas não pode ser lido.
+3. Fazer o commit.
 4. No `decodify`, a checagem de `null` não funciona mais: com token inválido, o `get` lança `IndexOutOfBoundsException` antes. O `decodifySingleToken` também não checa.
 
 Refatoração futura (decidi deixar para depois):
